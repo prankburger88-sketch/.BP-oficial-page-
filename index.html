@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Black Panther</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',Tahoma,sans-serif; overflow:hidden; background:#0078d4; }
+
+    /* LANDING */
+    #landing {
+      position:fixed; inset:0; z-index:99999;
+      background:linear-gradient(135deg,#0a0a0a,#1a0a2e);
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; color:white; text-align:center; padding:30px;
+    }
+    #landing .icon { font-size:72px; margin-bottom:10px; }
+    #landing .sub { font-size:11px; letter-spacing:4px; color:#a855f7; text-transform:uppercase; margin-bottom:8px; }
+    #landing h1 { font-size:30px; font-weight:700; margin-bottom:4px; }
+    #landing .sub2 { font-size:11px; letter-spacing:2px; color:#888; margin-bottom:28px; }
+    #landing .card {
+      background:rgba(255,255,255,0.05); border:1px solid rgba(168,85,247,0.3);
+      border-radius:8px; padding:16px 24px; margin-bottom:32px;
+      font-size:13px; color:#ccc; max-width:300px; line-height:1.7;
+    }
+    #landing button {
+      background:linear-gradient(90deg,#7c3aed,#a855f7);
+      color:white; border:none; padding:14px 48px;
+      font-size:16px; font-weight:600; border-radius:6px;
+      cursor:pointer; letter-spacing:1px;
+      box-shadow:0 4px 20px rgba(168,85,247,0.4);
+    }
+
+    /* DESKTOP */
+    #desktop { width:100vw; height:100vh; background:linear-gradient(135deg,#0078d4,#005a9e); }
+
+    /* TASKBAR */
+    #taskbar {
+      position:fixed; bottom:0; left:0; width:100%; height:40px;
+      background:rgba(0,0,0,0.85); backdrop-filter:blur(10px);
+      display:flex; align-items:center; padding:0 10px;
+      z-index:1000; justify-content:space-between;
+    }
+    #taskbar button { background:none; border:none; color:white; font-size:20px; cursor:pointer; padding:4px 8px; border-radius:4px; }
+    #taskbar-right { display:flex; align-items:center; gap:12px; color:white; font-size:12px; }
+
+    /* STATUS BAR */
+    #status-bar {
+      display:none; position:fixed; top:0; left:0; right:0;
+      background:#e81123; color:white; text-align:center;
+      font-size:13px; padding:6px; z-index:800;
+    }
+
+    /* POPUPS */
+    .popup {
+      position:fixed; background:#fff; border-radius:4px;
+      box-shadow:0 8px 32px rgba(0,0,0,0.35); z-index:500;
+      min-width:300px; max-width:380px; overflow:hidden;
+      animation:slideIn 0.2s ease;
+    }
+    @keyframes slideIn { from{transform:translateY(-15px);opacity:0} to{transform:translateY(0);opacity:1} }
+    .ptitle {
+      background:#f3f3f3; padding:8px 12px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom:1px solid #e0e0e0; cursor:move; user-select:none; font-size:12px; color:#333;
+    }
+    .ptitle-left { display:flex; align-items:center; gap:8px; }
+    .wctrl { width:40px; height:28px; border:none; background:none; font-size:12px; cursor:pointer; }
+    .wctrl.x:hover { background:#e81123; color:white; }
+    .pbody { padding:18px; display:flex; gap:14px; align-items:flex-start; }
+    .picon { font-size:34px; flex-shrink:0; }
+    .ptext h3 { font-size:13px; font-weight:600; color:#111; margin-bottom:5px; }
+    .ptext p { font-size:11px; color:#555; line-height:1.5; }
+    .pcode { font-family:monospace; font-size:10px; color:#c00; background:#fff0f0; padding:2px 5px; border-radius:2px; margin-top:5px; display:inline-block; }
+    .pfooter { padding:8px 18px 14px; display:flex; justify-content:flex-end; gap:8px; }
+    .btn1 { background:#0078d4; color:white; border:none; padding:5px 18px; border-radius:2px; font-size:12px; cursor:pointer; }
+    .btn2 { background:#fff; color:#333; border:1px solid #ccc; padding:5px 18px; border-radius:2px; font-size:12px; cursor:pointer; }
+
+    /* TOASTS */
+    #toasts { position:fixed; bottom:50px; right:12px; z-index:900; display:flex; flex-direction:column-reverse; gap:8px; }
+    .toast {
+      background:#fff; border-radius:4px; width:320px;
+      box-shadow:0 4px 16px rgba(0,0,0,0.25); border-left:4px solid #e81123;
+      animation:toastIn 0.3s ease;
+    }
+    .toast.w { border-left-color:#f7a800; }
+    @keyframes toastIn { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+    .tinner { padding:10px 12px; display:flex; gap:10px; align-items:flex-start; }
+    .ticon { font-size:18px; }
+    .tbody { flex:1; }
+    .ttitle { font-size:12px; font-weight:600; color:#111; }
+    .tmsg { font-size:11px; color:#555; line-height:1.4; margin-top:2px; }
+    .tclose { background:none; border:none; font-size:13px; cursor:pointer; color:#888; }
+    .tsrc { font-size:10px; color:#999; padding:0 12px 7px; }
+
+    /* BSOD */
+    #bsod {
+      display:none; position:fixed; inset:0;
+      background:#0078d4; color:white; font-family:'Segoe UI',sans-serif;
+      z-index:99998; padding:60px 80px;
+    }
+    #bsod .sad { font-size:72px; margin-bottom:16px; }
+    #bsod h2 { font-size:26px; font-weight:300; margin-bottom:12px; }
+    #bsod p { font-size:13px; line-height:1.9; max-width:580px; color:rgba(255,255,255,0.9); }
+    #bsod .scode { font-size:12px; margin-top:28px; color:rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body>
+
+<div id="landing">
+  <div class="icon">🐾</div>
+  <div class="sub">Roblox Group</div>
+  <h1>Black Panther</h1>
+  <div class="sub2">PÁGINA OFICIAL</div>
+  <div class="card">
+    📢 Nueva actualización disponible<br>
+    Accede para ver los últimos anuncios del grupo.
+  </div>
+  <button id="avanzar-btn">AVANZAR →</button>
+</div>
+
+<div id="desktop"></div>
+<div id="status-bar">⚠️ Windows Defender ha detectado una amenaza crítica en su sistema</div>
+<div id="toasts"></div>
+
+<div id="taskbar">
+  <button>⊞</button>
+  <div id="taskbar-right">
+    <span>🌐 🔊 🛡️</span>
+    <span id="clk">00:00</span>
+  </div>
+</div>
+
+<div id="bsod">
+  <div class="sad">:(</div>
+  <h2>Tu PC tuvo un problema y debe reiniciarse.</h2>
+  <p>Estamos recopilando información sobre el error y después te reiniciaremos.</p>
+  <br>
+  <p id="bpct">0% completado</p>
+  <br>
+  <p class="scode">
+    Código de detención: <strong>VIRUS_DETECTED_CRITICAL_FAILURE</strong><br>
+    Error en proceso: <strong>svchost.exe</strong> — <strong>0xC000021A</strong><br><br>
+    Para más información: https://www.windows.com/stopcode
+  </p>
+</div>
+
+<script>
+var actx = null;
+
+function beep(freq, dur, vol, type) {
+  vol = vol || 0.12; type = type || 'sine';
+  if (!actx) return;
+  var o = actx.createOscillator(), g = actx.createGain();
+  o.connect(g); g.connect(actx.destination);
+  o.frequency.value = freq; o.type = type;
+  g.gain.setValueAtTime(vol, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur/1000);
+  o.start(); o.stop(actx.currentTime + dur/1000);
+}
+
+function ding() { beep(800,120); setTimeout(function(){ beep(600,180); }, 130); }
+
+function speak(t) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t);
+  u.lang = 'es-ES'; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+// Reloj
+setInterval(function(){
+  var n = new Date();
+  document.getElementById('clk').textContent = n.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+}, 1000);
+
+var PD = [
+  { icon:'🛡️', title:'Windows Defender', h:'Se ha detectado un virus en tu equipo', b:'Trojan:Win32/Occamy.C está intentando robar tus contraseñas y datos bancarios.', c:'Error: 0x8007045D — VIRUS_CRITICAL' },
+  { icon:'⚠️', title:'Seguridad de Windows', h:'Acceso no autorizado detectado', b:'Un proceso externo accedió a C:\\Windows\\System32\\credentials.', c:'PID: 4821 — svchost.exe (malicioso)' },
+  { icon:'🔒', title:'Control de cuentas', h:'¿Permitir cambios en el sistema?', b:'Programa: update_install.exe\nEditor: Desconocido\nOrigen: Internet', c:null },
+  { icon:'🌐', title:'Firewall de Windows', h:'Conexión entrante bloqueada', b:'Conexión bloqueada desde 185.220.101.47\nPuerto: 4444 — backdoor detectado.', c:'BLOCK: Suspicious inbound TCP' },
+];
+
+var TD = [
+  { icon:'🛡️', title:'Windows Defender', msg:'Amenaza detectada: Trojan:Win32/Occamy.C\nEliminar inmediatamente.', w:false },
+  { icon:'⚠️', title:'Seguridad de Windows', msg:'Tu firewall fue desactivado por proceso desconocido.', w:true },
+  { icon:'🔴', title:'Windows Defender', msg:'Spyware detectado. Contraseñas en riesgo.', w:false },
+  { icon:'⚠️', title:'Windows Update', msg:'Actualización KB2938520 falló (0x80070422)', w:true },
+];
+
+var pidx = 0;
+
+function mkPopup() {
+  var d = PD[pidx % PD.length]; pidx++;
+  var p = document.createElement('div');
+  p.className = 'popup';
+  p.style.top = (70 + Math.random()*(window.innerHeight-260))+'px';
+  p.style.left = (Math.random()*(window.innerWidth-390))+'px';
+  p.innerHTML =
+    '<div class="ptitle">' +
+      '<div class="ptitle-left"><span>'+d.icon+'</span><span>'+d.title+'</span></div>' +
+      '<div><button class="wctrl">—</button><button class="wctrl">🗗</button><button class="wctrl x" onclick="rmPopup(this)">✕</button></div>' +
+    '</div>' +
+    '<div class="pbody">' +
+      '<div class="picon">'+d.icon+'</div>' +
+      '<div class="ptext">' +
+        '<h3>'+d.h+'</h3>' +
+        '<p>'+d.b.replace(/\n/g,'<br>')+'</p>' +
+        (d.c ? '<span class="pcode">'+d.c+'</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="pfooter">' +
+      '<button class="btn2" onclick="rmPopup(this)">Ignorar</button>' +
+      '<button class="btn1" onclick="rmPopup(this)">Tomar acción</button>' +
+    '</div>';
+  document.body.appendChild(p);
+  drag(p);
+  ding();
+}
+
+function rmPopup(btn) {
+  btn.closest('.popup').remove();
+  setTimeout(mkPopup, 600);
+  setTimeout(mkPopup, 1500);
+}
+
+function drag(el) {
+  var bar = el.querySelector('.ptitle');
+  var ox,oy,on=false;
+  bar.addEventListener('mousedown',function(e){ on=true; ox=e.clientX-el.offsetLeft; oy=e.clientY-el.offsetTop; });
+  document.addEventListener('mousemove',function(e){ if(on){ el.style.left=(e.clientX-ox)+'px'; el.style.top=(e.clientY-oy)+'px'; } });
+  document.addEventListener('mouseup',function(){ on=false; });
+}
+
+function mkToast(d) {
+  var t = document.createElement('div');
+  t.className = 'toast'+(d.w?' w':'');
+  t.innerHTML =
+    '<div class="tinner">' +
+      '<div class="ticon">'+d.icon+'</div>' +
+      '<div class="tbody"><div class="ttitle">'+d.title+'</div><div class="tmsg">'+d.msg.replace(/\n/g,'<br>')+'</div></div>' +
+      '<button class="tclose" onclick="this.closest(\'.toast\').remove()">✕</button>' +
+    '</div>' +
+    '<div class="tsrc">🛡️ Seguridad de Windows · ahora</div>';
+  document.getElementById('toasts').appendChild(t);
+  ding();
+  setTimeout(function(){ if(t.parentNode) t.remove(); }, 6000);
+}
+
+window.onbeforeunload = function(e) {
+  e.preventDefault(); e.returnValue = '';
+  speak('No puede salir. El virus ha bloqueado el navegador.');
+};
+
+document.getElementById('avanzar-btn').addEventListener('click', function() {
+  // Fullscreen
+  var el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen();
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+
+  // Audio
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  ding();
+
+  // Ocultar landing
+  document.getElementById('landing').style.display = 'none';
+
+  // Popups
+  setTimeout(mkPopup, 1500);
+  setTimeout(mkPopup, 3500);
+
+  // Toasts
+  setTimeout(function(){ mkToast(TD[0]); }, 1000);
+  setTimeout(function(){ mkToast(TD[1]); }, 3000);
+  setTimeout(function(){ mkToast(TD[2]); }, 6000);
+  setInterval(function(){ mkToast(TD[Math.floor(Math.random()*TD.length)]); }, 8000);
+
+  // Status bar
+  setTimeout(function(){ document.getElementById('status-bar').style.display='block'; }, 5000);
+
+  // Voz
+  setTimeout(function(){ speak('Advertencia. Se ha detectado un virus en su equipo. Se requiere acción inmediata.'); }, 2000);
+  setTimeout(function(){ speak('Su firewall ha sido desactivado. Sus datos están en riesgo.'); }, 14000);
+
+  // BSOD
+  setTimeout(function(){
+    document.querySelectorAll('.popup,.toast').forEach(function(x){ x.remove(); });
+    document.getElementById('bsod').style.display = 'block';
+    beep(200, 900, 0.25, 'sawtooth');
+    speak('Error crítico del sistema. El equipo se reiniciará.');
+    var p = 0;
+    var iv = setInterval(function(){
+      p = Math.min(p+1, 100);
+      document.getElementById('bpct').textContent = p+'% completado';
+      if (p >= 100) clearInterval(iv);
+    }, 150);
+  }, 45000);
+});
+</script>
+</body>
+</html>
